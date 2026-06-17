@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>智能磁驱系统激活工具</AssemblyName>
+    <Product>智能磁驱系统激活工具</Product>
+    <ApplicationIcon>..\..\ioc\logo1.ico</ApplicationIcon>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\ioc\logo1.ico" Link="logo1.ico" />
+  </ItemGroup>
+
+</Project>

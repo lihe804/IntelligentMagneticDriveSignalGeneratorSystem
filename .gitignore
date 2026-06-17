@@ -1,0 +1,29 @@
+# Build outputs
+bin/
+obj/
+Debug/
+Release/
+TestResults/
+
+# Local IDE/user files
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Codex/local agent state
+.codex/
+.reasonix/
+.upload-staging/
+
+# Runtime-generated files
+logs/
+*.log
+license.dat
+settings.xml
+
+# OS files
+Thumbs.db
+Desktop.ini

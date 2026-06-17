@@ -1,0 +1,43 @@
+﻿<Window x:Class="MagneticDrive.Views.ActivationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="软件激活" Height="320" Width="460"
+        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent">
+    <Border Background="{StaticResource BgBaseBrush}" CornerRadius="8" BorderBrush="#2F3A48" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="60"/>
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 -->
+            <Border Grid.Row="0" Background="#1E2630" CornerRadius="8,8,0,0" MouseLeftButtonDown="TitleBar_Drag">
+                <Grid>
+                    <TextBlock Text="软件激活" VerticalAlignment="Center" Margin="20,0,0,0" FontSize="14.5" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <Button Content="&#x2715;" Click="OnCloseClick" HorizontalAlignment="Right" Width="42" Height="32" Margin="0,0,6,0"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontFamily="Segoe UI Symbol"/>
+                </Grid>
+            </Border>
+
+            <!-- 内容 -->
+            <StackPanel Grid.Row="1" Margin="20,16" VerticalAlignment="Center">
+                <TextBlock Text="智能磁驱信号发生器控制系统" Style="{StaticResource TextSection}" Margin="0,0,0,16"/>
+                <TextBlock Text="机器码（请将此码发给厂家获取激活码）" Style="{StaticResource TextCaption}"/>
+                <TextBox x:Name="MachineCodeBox" IsReadOnly="True" Background="#1A1F28" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,12"/>
+                <TextBlock Text="激活码（由厂家提供）" Style="{StaticResource TextCaption}"/>
+                <TextBox x:Name="ActivationKeyBox" Margin="0,0,0,4"/>
+                <TextBlock x:Name="StatusText" Foreground="{StaticResource DangerBrush}" FontSize="12" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- 底部操作栏 -->
+            <Border Grid.Row="2" Background="#1E2630" CornerRadius="0,0,8,8" Padding="20,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="激活" Click="OnActivateClick" Style="{StaticResource ButtonPrimary}" Width="100" Margin="0,0,10,0"/>
+                    <Button Content="退出" Click="OnCloseClick" Width="80" Foreground="{StaticResource TextPrimaryBrush}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

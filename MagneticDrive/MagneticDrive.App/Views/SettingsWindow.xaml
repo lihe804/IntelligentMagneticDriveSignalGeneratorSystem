@@ -1,0 +1,174 @@
+<Window x:Class="MagneticDrive.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="参数设置" Height="760" Width="860"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent">
+    <Border Background="{StaticResource BgBaseBrush}" CornerRadius="8" BorderBrush="#2F3A48" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="60"/>
+            </Grid.RowDefinitions>
+
+            <!-- 标题栏 -->
+            <Border Grid.Row="0" Background="#1E2630" CornerRadius="8,8,0,0" MouseLeftButtonDown="TitleBar_Drag">
+                <Grid>
+                    <TextBlock Text="参数设置" VerticalAlignment="Center" Margin="20,0,0,0" FontSize="14.5" FontWeight="Medium" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    <Button Content="&#x2715;" Click="OnCloseClick" HorizontalAlignment="Right" Width="42" Height="32" Margin="0,0,6,0"
+                            Background="Transparent" BorderThickness="0" Foreground="{StaticResource TextPrimaryBrush}" FontSize="15" FontFamily="Segoe UI Symbol"/>
+                </Grid>
+            </Border>
+
+            <!-- 内容 -->
+            <TabControl Grid.Row="1" Margin="16" Background="Transparent" BorderThickness="0">
+                <TabItem Header="线圈参数">
+                    <ScrollViewer Margin="0,16,0,0" VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Background="{StaticResource BgCardBrush}" CornerRadius="6" Padding="14" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                                <StackPanel Width="240" HorizontalAlignment="Left">
+                                    <TextBlock Text="当前编辑轴向" Style="{StaticResource TextCaption}"/>
+                                    <ComboBox ItemsSource="{Binding CoilAxisOptions}" SelectedItem="{Binding SelectedCoilAxis}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Row="1" Background="{StaticResource BgCardBrush}" CornerRadius="6" Padding="14" Margin="0,12,0,0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                        <TextBlock Text="基础参数" Style="{StaticResource TextSection}"/>
+
+                                        <StackPanel>
+                                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="X 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                                            <TextBlock Text="线圈常数 (mT/A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding CoilConstantX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding ResistanceX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="电感 (mH)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="最大电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxCurrentX, Converter={StaticResource NumberTextConverter}}"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Y 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                                            <TextBlock Text="线圈常数 (mT/A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding CoilConstantY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding ResistanceY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="电感 (mH)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="最大电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxCurrentY, Converter={StaticResource NumberTextConverter}}"/>
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Z 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                                            <TextBlock Text="线圈常数 (mT/A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding CoilConstantZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding ResistanceZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="电感 (mH)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="最大电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxCurrentZ, Converter={StaticResource NumberTextConverter}}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <TextBlock Text="电感-频率补偿 (mH)" Style="{StaticResource TextSection}"/>
+                                        <Grid>
+                                            <Grid.RowDefinitions><RowDefinition Height="28"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="频率" Style="{StaticResource TextCaption}" VerticalAlignment="Center"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedCoilAxis}" Style="{StaticResource TextCaption}" VerticalAlignment="Center" Margin="6,0"/>
+
+                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="0 Hz" VerticalAlignment="Center"/><TextBox Grid.Row="1" Grid.Column="1" Text="{Binding IndL0HzX, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="X 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="1" Grid.Column="1" Text="{Binding IndL0HzY, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Y 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="1" Grid.Column="1" Text="{Binding IndL0HzZ, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Z 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox>
+                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="10 Hz" VerticalAlignment="Center"/><TextBox Grid.Row="2" Grid.Column="1" Text="{Binding IndL10HzX, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="X 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="2" Grid.Column="1" Text="{Binding IndL10HzY, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Y 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="2" Grid.Column="1" Text="{Binding IndL10HzZ, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Z 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox>
+                                            <TextBlock Grid.Row="3" Grid.Column="0" Text="20 Hz" VerticalAlignment="Center"/><TextBox Grid.Row="3" Grid.Column="1" Text="{Binding IndL20HzX, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="X 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="3" Grid.Column="1" Text="{Binding IndL20HzY, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Y 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="3" Grid.Column="1" Text="{Binding IndL20HzZ, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Z 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox>
+                                            <TextBlock Grid.Row="4" Grid.Column="0" Text="30 Hz" VerticalAlignment="Center"/><TextBox Grid.Row="4" Grid.Column="1" Text="{Binding IndL30HzX, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="X 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="4" Grid.Column="1" Text="{Binding IndL30HzY, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Y 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="4" Grid.Column="1" Text="{Binding IndL30HzZ, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Z 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox>
+                                            <TextBlock Grid.Row="5" Grid.Column="0" Text="40 Hz" VerticalAlignment="Center"/><TextBox Grid.Row="5" Grid.Column="1" Text="{Binding IndL40HzX, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="X 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="5" Grid.Column="1" Text="{Binding IndL40HzY, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Y 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="5" Grid.Column="1" Text="{Binding IndL40HzZ, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Z 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox>
+                                            <TextBlock Grid.Row="6" Grid.Column="0" Text="50 Hz" VerticalAlignment="Center"/><TextBox Grid.Row="6" Grid.Column="1" Text="{Binding IndL50HzX, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="X 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="6" Grid.Column="1" Text="{Binding IndL50HzY, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Y 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox><TextBox Grid.Row="6" Grid.Column="1" Text="{Binding IndL50HzZ, Converter={StaticResource NumberTextConverter}}" Margin="6,3"><TextBox.Style><Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Z 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBox.Style></TextBox>
+                                        </Grid>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="功放参数">
+                    <Grid Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Background="{StaticResource BgCardBrush}" CornerRadius="6" Padding="14" Margin="0,0,6,0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="X 轴" Style="{StaticResource TextSection}"/>
+                                <TextBlock Text="最大输出电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxOutputCurrentX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="最大输出电压 (V)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxOutputVoltageX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="放大倍数" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding GainX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="输出阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding OutputResistanceX, Converter={StaticResource NumberTextConverter}}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" Background="{StaticResource BgCardBrush}" CornerRadius="6" Padding="14" Margin="6,0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="Y 轴" Style="{StaticResource TextSection}"/>
+                                <TextBlock Text="最大输出电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxOutputCurrentY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="最大输出电压 (V)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxOutputVoltageY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="放大倍数" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding GainY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="输出阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding OutputResistanceY, Converter={StaticResource NumberTextConverter}}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" Background="{StaticResource BgCardBrush}" CornerRadius="6" Padding="14" Margin="6,0,0,0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <TextBlock Text="Z 轴" Style="{StaticResource TextSection}"/>
+                                <TextBlock Text="最大输出电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxOutputCurrentZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="最大输出电压 (V)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxOutputVoltageZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="放大倍数" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding GainZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                <TextBlock Text="输出阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding OutputResistanceZ, Converter={StaticResource NumberTextConverter}}"/>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </TabItem>
+
+                <TabItem Header="通信参数">
+                    <Border Background="{StaticResource BgCardBrush}" CornerRadius="6" Padding="20" Margin="0,16,0,0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                        <StackPanel Width="280" HorizontalAlignment="Left">
+                            <TextBlock Text="串口通信" Style="{StaticResource TextSection}"/>
+                            <TextBlock Text="串口" Style="{StaticResource TextCaption}"/>
+                            <ComboBox ItemsSource="{Binding AvailablePorts}" SelectedItem="{Binding PortName}" Margin="0,0,0,12"/>
+                            <TextBlock Text="波特率" Style="{StaticResource TextCaption}"/>
+                            <ComboBox ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Margin="0,0,0,12"/>
+                            <TextBlock Text="数据位" Style="{StaticResource TextCaption}"/>
+                            <ComboBox ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" Margin="0,0,0,12"/>
+                            <TextBlock Text="停止位" Style="{StaticResource TextCaption}"/>
+                            <ComboBox ItemsSource="{Binding StopBitsOptions}" SelectedItem="{Binding StopBits}" Margin="0,0,0,12"/>
+                            <TextBlock Text="校验位" Style="{StaticResource TextCaption}"/>
+                            <ComboBox ItemsSource="{Binding ParityOptions}" SelectedItem="{Binding Parity}"/>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+
+                <TabItem Header="界面设置">
+                    <Border Background="{StaticResource BgCardBrush}" CornerRadius="6" Padding="20" Margin="0,16,0,0" BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
+                        <StackPanel Width="280" HorizontalAlignment="Left">
+                            <TextBlock Text="界面刷新" Style="{StaticResource TextSection}"/>
+                            <TextBlock Text="刷新频率 (秒)" Style="{StaticResource TextCaption}"/>
+                            <ComboBox ItemsSource="{Binding RefreshOptions}" SelectedItem="{Binding RefreshFrequency}"/>
+                        </StackPanel>
+                    </Border>
+                </TabItem>
+            </TabControl>
+
+            <!-- 底部操作栏 -->
+            <Border Grid.Row="2" Background="#1E2630" CornerRadius="0,0,8,8" Padding="20,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button Content="保存设置" Command="{Binding SaveCommand}" Style="{StaticResource ButtonPrimary}" Width="100" Margin="0,0,10,0"/>
+                    <Button Content="关闭" Click="OnCloseClick" Width="80" Foreground="{StaticResource TextPrimaryBrush}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

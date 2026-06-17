@@ -1,0 +1,141 @@
+<Window x:Class="LicenseKeyGenerator.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="智能磁驱系统激活工具"
+        Icon="logo1.ico"
+        Width="760"
+        Height="340"
+        MinWidth="680"
+        MinHeight="340"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="CanResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent">
+    <Border Background="{StaticResource BgBaseBrush}"
+            CornerRadius="8"
+            BorderBrush="#2F3A48"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="40"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="32"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Background="#1E2630"
+                    CornerRadius="8,8,0,0"
+                    MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid>
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Margin="18,0,0,0">
+                        <Image Source="logo1.ico"
+                               Width="18"
+                               Height="18"
+                               Margin="0,0,8,0"
+                               Stretch="Uniform"/>
+                        <TextBlock Text="智能磁驱系统激活工具"
+                                   VerticalAlignment="Center"
+                                   FontSize="13.5"
+                                   Foreground="{StaticResource TextSecondaryBrush}"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="0,0,6,0">
+                        <Button Content="&#x2012;"
+                                Click="OnMinimizeClick"
+                                Width="42"
+                                Height="32"
+                                MinWidth="42"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Foreground="{StaticResource TextPrimaryBrush}"
+                                FontSize="16"
+                                FontFamily="Segoe UI Symbol"/>
+                        <Button Content="&#x2715;"
+                                Click="OnCloseClick"
+                                Width="42"
+                                Height="32"
+                                MinWidth="42"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Foreground="{StaticResource TextPrimaryBrush}"
+                                FontSize="15"
+                                FontFamily="Segoe UI Symbol"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="1"
+                    Background="{StaticResource BgSurfaceBrush}"
+                    Padding="32">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="18"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="机器码"
+                                       Style="{StaticResource TextCaption}"/>
+                            <TextBox x:Name="MachineCodeBox"
+                                     CharacterCasing="Upper"
+                                     MaxLength="32"
+                                     TextChanged="OnMachineCodeChanged"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="激活码"
+                                       Style="{StaticResource TextCaption}"/>
+                            <TextBox x:Name="ActivationCodeBox"
+                                     IsReadOnly="True"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock x:Name="StatusText"
+                               Grid.Row="2"
+                               MinHeight="20"
+                               Foreground="{StaticResource WarningBrush}"/>
+
+                    <StackPanel Grid.Row="4"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <Button Content="清空"
+                                Click="OnClearClick"
+                                Margin="0,0,10,0"/>
+                        <Button Content="复制激活码"
+                                Click="OnCopyClick"
+                                Margin="0,0,10,0"/>
+                        <Button Content="生成"
+                                Click="OnGenerateClick"
+                                Style="{StaticResource ButtonPrimary}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Border Grid.Row="2"
+                    Background="#1E2630"
+                    CornerRadius="0,0,8,8"
+                    Padding="16,0">
+                <TextBlock Text="MagneticDrive License Generator"
+                           VerticalAlignment="Center"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           FontSize="12.5"/>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
