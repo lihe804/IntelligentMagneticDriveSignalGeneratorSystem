@@ -51,7 +51,7 @@
                             <Image Source="logo1.ico" Width="30" Height="30" Stretch="Uniform"/>
                         </Border>
                         <TextBlock Text="磁驱控制系统" Style="{StaticResource TextHeading}" Margin="0,10,0,0"/>
-                        <TextBlock Text="FY8300 三通道信号发生器" Foreground="{StaticResource TextTertiaryBrush}" FontSize="11" Margin="0,2,0,0"/>
+                        <TextBlock Text="湖南立真寰宇科技有限公司" Foreground="{StaticResource TextTertiaryBrush}" FontSize="11" Margin="0,2,0,0"/>
                     </StackPanel>
 
                     <!-- 底部设置按钮 -->
