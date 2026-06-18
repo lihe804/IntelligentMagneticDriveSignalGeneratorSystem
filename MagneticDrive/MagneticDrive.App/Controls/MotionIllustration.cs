@@ -228,11 +228,10 @@ public class MotionIllustration : Canvas
         var path = BuildPolyline(points, close: false);
         dc.DrawGeometry(null, MotionGlowPen, path);
         dc.DrawGeometry(null, MotionPen, path);
-        DrawArrowHead(dc, points[3], points[0], MotionPen.Brush, 8);
         DrawArrowHead(dc, points[^3], points[^1], MotionPen.Brush, 9);
 
         DrawParticle(dc, points[(int)(points.Count * 0.72)]);
-        DrawSmallCaption(dc, label, points[10]);
+        DrawSmallCaption(dc, $"{(Direction == RotationDirection.Forward ? "正向" : "反向")}{label}", points[10]);
     }
 
     private void DrawRolling(DrawingContext dc, Point origin, double len)
