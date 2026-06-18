@@ -40,7 +40,7 @@ public class MotionIllustration : Canvas
     private static readonly Brush ParticleGlowBrush = Brush("#FFB800", 0x70);
     private static readonly Brush ShadowBrush = Brush("#000000", 0x35);
     private static readonly Brush TextBrush = Brush("#B9C4D0");
-    private static readonly Brush ActiveAxisBrush = Brush("#22C55E");
+    private static readonly Brush ActiveAxisBrush = Brush("#FFB800");
     private static readonly Typeface LabelTypeface = new("Microsoft YaHei UI");
 
     private static readonly Pen GridPen = Pen(GridBrush, 1);
@@ -243,6 +243,7 @@ public class MotionIllustration : Canvas
         var pathPoints = new List<Point>();
         var wheelPoints = new List<Point>();
         var wheelCenter = Add(Mul(axis, 0.24 * dir), basis.B, -0.08);
+        var guidePoints = new List<Point>();
 
         for (var i = 0; i <= 72; i++)
         {
@@ -250,6 +251,13 @@ public class MotionIllustration : Canvas
             var advance = (t - 0.5) * 1.15 * dir;
             var ripple = Math.Sin(t * Math.PI * 4) * 0.045;
             pathPoints.Add(ProjectVec(Add(Mul(axis, advance), basis.B, ripple), origin, len));
+        }
+
+        for (var i = 0; i <= 18; i++)
+        {
+            var t = i / 18.0;
+            var advance = (t - 0.5) * 1.05 * dir;
+            guidePoints.Add(ProjectVec(Add(Mul(axis, advance), basis.B, -0.18), origin, len));
         }
 
         for (var i = 0; i <= 64; i++)
@@ -262,11 +270,13 @@ public class MotionIllustration : Canvas
 
         var advancePath = BuildPolyline(pathPoints, false);
         var wheelPath = BuildPolyline(wheelPoints, true);
+        var guidePath = BuildPolyline(guidePoints, false);
         dc.DrawGeometry(null, MotionGlowPen, advancePath);
         dc.DrawGeometry(null, MotionPen, advancePath);
-        dc.DrawGeometry(null, MotionDashPen, wheelPath);
+        dc.DrawGeometry(null, PlanePen, wheelPath);
+        dc.DrawGeometry(null, MotionDashPen, guidePath);
         DrawArrowHead(dc, pathPoints[^4], pathPoints[^1], MotionPen.Brush, 9);
-        DrawArrowHead(dc, wheelPoints[10], wheelPoints[16], MotionDashPen.Brush, 8);
+        DrawArrowHead(dc, guidePoints[^4], guidePoints[^1], MotionDashPen.Brush, 8);
         DrawParticle(dc, wheelPoints[16]);
         DrawSmallCaption(dc, "滚动推进", pathPoints[8]);
     }
@@ -277,6 +287,8 @@ public class MotionIllustration : Canvas
         var basis = PlaneBasis(Axis);
         var points = new List<Point>();
         var dir = Direction == RotationDirection.Forward ? 1 : -1;
+        var axisStart = ProjectVec(Mul(axis, -0.62 * dir), origin, len);
+        var axisEnd = ProjectVec(Mul(axis, 0.62 * dir), origin, len);
 
         for (var i = 0; i <= 100; i++)
         {
@@ -288,12 +300,13 @@ public class MotionIllustration : Canvas
         }
 
         var path = BuildPolyline(points, false);
+        dc.DrawLine(MotionDashPen, axisStart, axisEnd);
+        DrawArrowHead(dc, axisStart, axisEnd, MotionDashPen.Brush, 9);
         dc.DrawGeometry(null, MotionGlowPen, path);
         dc.DrawGeometry(null, MotionPen, path);
-        DrawArrowHead(dc, points[4], points[0], MotionPen.Brush, 8);
         DrawArrowHead(dc, points[^4], points[^1], MotionPen.Brush, 9);
         DrawParticle(dc, points[^1]);
-        DrawSmallCaption(dc, "螺旋推进", points[18]);
+        DrawSmallCaption(dc, Direction == RotationDirection.Forward ? "正向螺旋" : "反向螺旋", points[18]);
     }
 
     private void DrawShaking(DrawingContext dc, Point origin, double len)

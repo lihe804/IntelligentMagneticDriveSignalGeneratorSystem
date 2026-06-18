@@ -7,7 +7,7 @@
 - **框架**: .NET 8, WPF (MVVM + CommunityToolkit.Mvvm)
 - **DI**: Microsoft.Extensions.DependencyInjection
 - **串口**: System.IO.Ports + Channel 异步队列
-- **测试**: xUnit + FluentAssertions + Moq (38 用例)
+- **测试**: xUnit + FluentAssertions + Moq (86 用例)
 - **UI**: 自定义深色主题
 
 ## 项目结构
@@ -31,7 +31,7 @@ MagneticDrive/
 │   └── Controls/                    # MotionIllustration 自定义控件
 ├── ../LicenseKeyGenerator/          # 独立授权码生成软件解决方案
 │   └── LicenseKeyGenerator/         # WPF 页面项目，不引用主程序
-├── MagneticDrive.Tests/             # 单元测试 (38 用例)
+├── MagneticDrive.Tests/             # 单元测试 (86 用例)
 └── docs/                            # 技术文档
     ├── 核心架构文档.md
     ├── SCPI通信协议实现.md
@@ -73,11 +73,11 @@ dotnet test MagneticDrive/MagneticDrive.Tests
 ## 核心功能
 
 - **动态电感补偿** — 电感-频率表（0~50Hz），线性插值替代固定电感
-- **参数回读** — 18 个 SCPI 读取命令，实时获取设备状态
+- **参数回读** — 18 个 SCPI 读取命令，实时获取设备状态，并按通道增益回显功放侧 `Vpp`
 - **输入安全校验** — 超限主动拒绝，弹窗警告
+- **锥形偏置上限显示** — 锥形摆动按偏置轴 `线圈常数 × 最大电流` 显示 `Bdc` 最大允许值
 - **导航安全保护** — 切换模式前自动关闭所有通道输出
 - **软件授权** — 机器码+激活码，启动校验
-- **动态电感补偿** — 支持 0~50Hz 频率-电感表线性插值
 
 ## 配置文件
 

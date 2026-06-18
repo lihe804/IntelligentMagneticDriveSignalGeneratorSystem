@@ -4,6 +4,7 @@ using MagneticDrive.Models;
 using MagneticDrive.Services;
 using MagneticDrive.Views;
 using Microsoft.Extensions.Logging.Abstractions;
+using System.Globalization;
 
 namespace MagneticDrive.ViewModels;
 
@@ -197,12 +198,32 @@ public abstract partial class MotionModeViewModel : ObservableObject
         {
             var data = await Protocol.ReadChannelAsync(channel);
             var axis = channel switch { 1 => "X", 2 => "Y", 3 => "Z", _ => "?" };
-            ReadbackStatus = $"{axis}轴 CH{channel}: 频率={data.Frequency}kHz 幅值={data.Amplitude}V 偏置={data.Offset}V 波形={data.Waveform} 相位={data.Phase}° 输出={data.OutputState}";
+            ReadbackStatus = $"{axis}轴 CH{channel}: 频率={data.Frequency}kHz 幅值={data.Amplitude}V Vpp={FormatAmplifierOutputVpp(channel, data.Amplitude)} 偏置={data.Offset}V 波形={data.Waveform} 相位={data.Phase}° 输出={data.OutputState}";
         }
         catch
         {
             ReadbackStatus = "回读失败，请检查设备连接";
         }
+    }
+
+    private string FormatAmplifierOutputVpp(int channel, string signalGeneratorVppText)
+    {
+        if (!double.TryParse(signalGeneratorVppText, NumberStyles.Float, CultureInfo.InvariantCulture, out double signalGeneratorVpp))
+            return "--";
+
+        double amplifiedVpp = signalGeneratorVpp * GetAmplifierGain(channel);
+        return $"{amplifiedVpp:F3}Vpp";
+    }
+
+    private double GetAmplifierGain(int channel)
+    {
+        return channel switch
+        {
+            1 => Settings.Power.X.Gain,
+            2 => Settings.Power.Y.Gain,
+            3 => Settings.Power.Z.Gain,
+            _ => 1.0
+        };
     }
 
     private void SyncSessionState()

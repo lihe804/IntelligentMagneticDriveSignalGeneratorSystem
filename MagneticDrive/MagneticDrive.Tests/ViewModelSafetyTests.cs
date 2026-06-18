@@ -104,6 +104,54 @@ public class ViewModelSafetyTests
         result.Message.Should().Contain("偏置");
     }
 
+    [Fact]
+    public void ConicalSwing_MaxOffsetField_UsesSelectedOffsetAxisLimit()
+    {
+        var settings = CreateSettings();
+        settings.Device.X.CoilConstant = 2;
+        settings.Device.X.MaxCurrent = 3;
+        settings.Device.Y.CoilConstant = 4;
+        settings.Device.Y.MaxCurrent = 5;
+        settings.Device.Z.CoilConstant = 6;
+        settings.Device.Z.MaxCurrent = 7;
+        var vm = new TestConicalSwingViewModel(Mock.Of<ISerialPortService>(), Mock.Of<IScpiProtocolService>(), settings);
+
+        vm.SelectedAxis = Axis.X;
+        vm.MaxOffsetField.Should().Be(6);
+
+        vm.SelectedAxis = Axis.Y;
+        vm.MaxOffsetField.Should().Be(20);
+
+        vm.SelectedAxis = Axis.Z;
+        vm.MaxOffsetField.Should().Be(42);
+    }
+
+    [Fact]
+    public async Task Readback_IncludesVppUsingChannelGain()
+    {
+        var protocol = new Mock<IScpiProtocolService>();
+        protocol
+            .Setup(p => p.ReadChannelAsync(2, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new ChannelReadback
+            {
+                Frequency = "1",
+                Amplitude = "2.500",
+                Offset = "0",
+                Waveform = "0",
+                Phase = "90",
+                OutputState = "ON"
+            });
+        var settings = CreateSettings();
+        settings.Power.Y.Gain = 20;
+        var serialPort = Mock.Of<ISerialPortService>();
+        var vm = new TestShakingSwingViewModel(serialPort, protocol.Object, settings, CreateConnectedSession(serialPort, protocol.Object, settings));
+
+        await vm.ReadbackForTest("2");
+
+        vm.ReadbackStatus.Should().Contain("Y轴 CH2");
+        vm.ReadbackStatus.Should().Contain("Vpp=50.000Vpp");
+    }
+
     private static SystemSettings CreateSettings()
     {
         static AxisParameters Axis() => new()
@@ -158,5 +206,15 @@ public class ViewModelSafetyTests
         }
 
         public (bool Valid, string? Message) ValidateForTest() => ValidateInput();
+    }
+
+    private sealed class TestShakingSwingViewModel : ShakingSwingViewModel
+    {
+        public TestShakingSwingViewModel(ISerialPortService serialPort, IScpiProtocolService protocol, SystemSettings settings, DeviceSessionService session)
+            : base(serialPort, protocol, settings, session)
+        {
+        }
+
+        public Task ReadbackForTest(string channel) => ReadbackAsync(channel);
     }
 }

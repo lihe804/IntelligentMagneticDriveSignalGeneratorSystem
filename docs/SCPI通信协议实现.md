@@ -145,6 +145,7 @@ return prefix + microHz.ToString("D9");
 | RMN | RFN | RTN | 读取输出状态 |
 
 > 当前已在 `ScpiCommandBuilder`、`ScpiProtocolService.ReadChannelAsync` 和各运动模式 UI 中接入 CH1/CH2/CH3 回读；`SerialPortService.QueryAsync` 与后台写入循环已统一串口 IO 互斥。
+> 界面显示的 `Vpp=...Vpp` 是根据回读幅值和对应通道功放增益计算得到的功放侧峰峰值，不对应额外 SCPI 读取命令。
 
 ### 4.2 波形参数扩展命令（4 个）
 

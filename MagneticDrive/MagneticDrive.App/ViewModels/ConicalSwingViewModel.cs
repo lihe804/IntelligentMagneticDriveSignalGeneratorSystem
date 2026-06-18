@@ -32,6 +32,9 @@ public partial class ConicalSwingViewModel : MotionModeViewModel
     /// <summary>旋转磁场分量允许的最大强度 (mT)</summary>
     [ObservableProperty] private double _maxMagneticField;
 
+    /// <summary>偏置磁场允许的最大强度 (mT)</summary>
+    [ObservableProperty] private double _maxOffsetField;
+
     /// <summary>当前磁场下允许的最大频率 (Hz)</summary>
     [ObservableProperty] private double _maxFrequency = 1000;
 
@@ -59,9 +62,7 @@ public partial class ConicalSwingViewModel : MotionModeViewModel
         if (Frequency > MaxFrequency) return (false, $"频率超出安全范围（最大 {MaxFrequency:F3} Hz），请降低后重试。");
 
         // 偏置磁场校验
-        var (_, _, _, _, offsetDevice, _) = GetAxisConfig();
-        var maxOffset = offsetDevice.CoilConstant * offsetDevice.MaxCurrent;
-        if (Math.Abs(OffsetField) > maxOffset) return (false, $"偏置磁场超出安全范围（最大 ±{maxOffset:F3} mT），请降低后重试。");
+        if (Math.Abs(OffsetField) > MaxOffsetField) return (false, $"偏置磁场超出安全范围（最大 ±{MaxOffsetField:F3} mT），请降低后重试。");
 
         return (true, null);
     }
@@ -103,8 +104,9 @@ public partial class ConicalSwingViewModel : MotionModeViewModel
 
     private void UpdateLimits()
     {
-        var (deviceA, _, deviceB, _, _, _) = GetAxisConfig();
+        var (deviceA, _, deviceB, _, offsetDevice, _) = GetAxisConfig();
         MaxMagneticField = GetMaxMagneticField(deviceA, deviceB);
+        MaxOffsetField = offsetDevice.CoilConstant * offsetDevice.MaxCurrent;
         UpdateMaxFrequency();
     }
 
