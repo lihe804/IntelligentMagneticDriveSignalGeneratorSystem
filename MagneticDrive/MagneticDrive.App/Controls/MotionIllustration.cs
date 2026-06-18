@@ -304,7 +304,6 @@ public class MotionIllustration : Canvas
         DrawArrowHead(dc, axisStart, axisEnd, MotionDashPen.Brush, 9);
         dc.DrawGeometry(null, MotionGlowPen, path);
         dc.DrawGeometry(null, MotionPen, path);
-        DrawArrowHead(dc, points[^4], points[^1], MotionPen.Brush, 9);
         DrawParticle(dc, points[^1]);
         DrawSmallCaption(dc, Direction == RotationDirection.Forward ? "正向螺旋" : "反向螺旋", points[18]);
     }
