@@ -6,11 +6,13 @@ namespace MagneticDrive.Tests;
 public class ScpiCommandBuilderTests
 {
     [Theory]
-    [InlineData(1, 1.0, "WMF001000000")]
-    [InlineData(2, 1.0, "WFF001000000")]
-    [InlineData(3, 1.0, "TFF001000000")]
-    [InlineData(1, 10.5, "WMF010500000")]
-    [InlineData(1, 0.001, "WMF000001000")]
+    [InlineData(1, 1.0, "WMF000000001")]
+    [InlineData(2, 1.0, "WFF000000001")]
+    [InlineData(3, 1.0, "TFF000000001")]
+    [InlineData(1, 10.0, "WMF000000010")]
+    [InlineData(1, 100.0, "WMF000000100")]
+    [InlineData(1, 10.5, "WMF000000010.5")]
+    [InlineData(1, 0.001, "WMF000000000.001")]
     public void SetFrequency_GeneratesCorrectCommand(int channel, double freq, string expected)
     {
         ScpiCommandBuilder.SetFrequency(channel, freq).Should().Be(expected);
@@ -83,10 +85,12 @@ public class ScpiCommandBuilderTests
     }
 
     [Theory]
-    [InlineData(1, 90, "WMP90")]
-    [InlineData(2, 0, "WFP0")]
-    [InlineData(3, 180, "TFP180")]
-    public void SetPhase_GeneratesCorrectCommand(int channel, int phase, string expected)
+    [InlineData(1, 90, "WMP90.0")]
+    [InlineData(2, 0, "WFP0.0")]
+    [InlineData(3, 180, "TFP180.0")]
+    [InlineData(2, 34.616, "WFP34.6")]
+    [InlineData(3, 391.97, "TFP32.0")]
+    public void SetPhase_GeneratesCorrectCommand(int channel, double phase, string expected)
     {
         ScpiCommandBuilder.SetPhase(channel, phase).Should().Be(expected);
     }
@@ -94,7 +98,7 @@ public class ScpiCommandBuilderTests
     [Fact]
     public void SetFrequency_ThrowsOnOutOfRange()
     {
-        var act = () => ScpiCommandBuilder.SetFrequency(1, 1000);
+        var act = () => ScpiCommandBuilder.SetFrequency(1, 1_000_000_000);
         act.Should().Throw<ArgumentOutOfRangeException>();
     }
 

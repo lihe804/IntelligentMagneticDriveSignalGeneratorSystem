@@ -22,6 +22,8 @@ public sealed class ScpiProtocolService : IScpiProtocolService
 {
     private const int OutputVerificationAttempts = 3;
     private const int OutputReadbackDelayMs = 80;
+    private const int ParameterResetAttempts = 3;
+    private const int ParameterResetReadbackDelayMs = 80;
 
     private readonly ISerialPortService _serial;
     private readonly ILogger<ScpiProtocolService> _logger;
@@ -35,7 +37,7 @@ public sealed class ScpiProtocolService : IScpiProtocolService
     }
 
     /// <inheritdoc/>
-    public async Task SetRotation(Axis axis, RotationDirection direction, double frequency, double amplitudeA, double amplitudeB, CancellationToken ct = default)
+    public async Task SetRotation(Axis axis, RotationDirection direction, double frequency, double amplitudeA, double amplitudeB, double phaseA, double phaseB, CancellationToken ct = default)
     {
         await _sequenceLock.WaitAsync(ct);
         try
@@ -49,21 +51,21 @@ public sealed class ScpiProtocolService : IScpiProtocolService
                 case Axis.X:
                     await SendFreqAndAmp(2, frequency, amplitudeA, ct);
                     await SendFreqAndAmp(3, frequency, amplitudeB, ct);
-                    await SetPhaseForDirection(2, 3, direction, ct);
+                    await SetQuadraturePhaseAsync(2, 3, direction, phaseA, phaseB, ct);
                     await TurnOnChannels(2, 3, ct);
                     await LogOutputStatesAsync("SetRotation X after ON", ct);
                     break;
                 case Axis.Y:
                     await SendFreqAndAmp(1, frequency, amplitudeA, ct);
                     await SendFreqAndAmp(3, frequency, amplitudeB, ct);
-                    await SetPhaseForDirection(1, 3, direction, ct);
+                    await SetQuadraturePhaseAsync(1, 3, direction, phaseA, phaseB, ct);
                     await TurnOnChannels(1, 3, ct);
                     await LogOutputStatesAsync("SetRotation Y after ON", ct);
                     break;
                 case Axis.Z:
                     await SendFreqAndAmp(1, frequency, amplitudeA, ct);
                     await SendFreqAndAmp(2, frequency, amplitudeB, ct);
-                    await SetPhaseForDirection(1, 2, direction, ct);
+                    await SetQuadraturePhaseAsync(1, 2, direction, phaseA, phaseB, ct);
                     await TurnOnChannels(1, 2, ct);
                     await LogOutputStatesAsync("SetRotation Z after ON", ct);
                     break;
@@ -76,7 +78,7 @@ public sealed class ScpiProtocolService : IScpiProtocolService
     }
 
     /// <inheritdoc/>
-    public async Task SetConicalSwing(Axis axis, RotationDirection direction, double frequency, double offset, double amplitudeA, double amplitudeB, CancellationToken ct = default)
+    public async Task SetConicalSwing(Axis axis, RotationDirection direction, double frequency, double offset, double amplitudeA, double amplitudeB, double phaseA, double phaseB, CancellationToken ct = default)
     {
         await _sequenceLock.WaitAsync(ct);
         try
@@ -97,7 +99,7 @@ public sealed class ScpiProtocolService : IScpiProtocolService
                     await _serial.SendCommandAsync(ScpiCommandBuilder.SetOffset(1, offset), ct);
                     await SendFreqAndAmp(2, frequency, amplitudeA, ct);
                     await SendFreqAndAmp(3, frequency, amplitudeB, ct);
-                    await SetPhaseForDirection(2, 3, direction, ct);
+                    await SetQuadraturePhaseAsync(2, 3, direction, phaseA, phaseB, ct);
                     await TurnOnChannels(1, 2, 3, ct);
                     await LogOutputStatesAsync("SetConicalSwing X after ON", ct);
                     break;
@@ -109,7 +111,7 @@ public sealed class ScpiProtocolService : IScpiProtocolService
                     await _serial.SendCommandAsync(ScpiCommandBuilder.SetOffset(2, offset), ct);
                     await SendFreqAndAmp(1, frequency, amplitudeA, ct);
                     await SendFreqAndAmp(3, frequency, amplitudeB, ct);
-                    await SetPhaseForDirection(1, 3, direction, ct);
+                    await SetQuadraturePhaseAsync(1, 3, direction, phaseA, phaseB, ct);
                     await TurnOnChannels(1, 2, 3, ct);
                     await LogOutputStatesAsync("SetConicalSwing Y after ON", ct);
                     break;
@@ -123,7 +125,7 @@ public sealed class ScpiProtocolService : IScpiProtocolService
                     await _serial.SendCommandAsync(ScpiCommandBuilder.SetOffset(3, offset), ct);
                     await SendFreqAndAmp(1, frequency, amplitudeA, ct);
                     await SendFreqAndAmp(2, frequency, amplitudeB, ct);
-                    await SetPhaseForDirection(1, 2, direction, ct);
+                    await SetQuadraturePhaseAsync(1, 2, direction, phaseA, phaseB, ct);
                     await TurnOnChannels(1, 2, 3, ct);
                     await LogOutputStatesAsync("SetConicalSwing Z after ON", ct);
                     break;
@@ -136,7 +138,7 @@ public sealed class ScpiProtocolService : IScpiProtocolService
     }
 
     /// <inheritdoc/>
-    public async Task SetShakingSwing(Axis axis, double frequency, double amplitude, CancellationToken ct = default)
+    public async Task SetShakingSwing(Axis axis, double frequency, double amplitude, double phase, CancellationToken ct = default)
     {
         await _sequenceLock.WaitAsync(ct);
         try
@@ -147,7 +149,7 @@ public sealed class ScpiProtocolService : IScpiProtocolService
 
             int channel = axis switch { Axis.X => 1, Axis.Y => 2, Axis.Z => 3, _ => 1 };
             await SendFreqAndAmp(channel, frequency, amplitude, ct);
-            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(channel, 0), ct);
+            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(channel, phase), ct);
             await SendOutputCommand(channel, true, ct);
             await LogOutputStatesAsync($"SetShakingSwing {axis} after ON", ct);
         }
@@ -241,11 +243,11 @@ public sealed class ScpiProtocolService : IScpiProtocolService
 
         return new ChannelReadback
         {
-            Frequency = await SafeQuery(ScpiCommandBuilder.ReadFrequency(channel)),
-            Amplitude = await SafeQuery(ScpiCommandBuilder.ReadAmplitude(channel)),
-            Offset = await SafeQuery(ScpiCommandBuilder.ReadOffset(channel)),
+            Frequency = FormatFrequencyReadback(await SafeQuery(ScpiCommandBuilder.ReadFrequency(channel))),
+            Amplitude = FormatAmplitudeReadback(await SafeQuery(ScpiCommandBuilder.ReadAmplitude(channel))),
+            Offset = FormatOffsetReadback(await SafeQuery(ScpiCommandBuilder.ReadOffset(channel))),
             Waveform = await SafeQuery(ScpiCommandBuilder.ReadWaveform(channel)),
-            Phase = await SafeQuery(ScpiCommandBuilder.ReadPhase(channel)),
+            Phase = FormatPhaseReadback(await SafeQuery(ScpiCommandBuilder.ReadPhase(channel))),
             OutputState = FormatOutputState(deviceOutput),
         };
     }
@@ -264,19 +266,157 @@ public sealed class ScpiProtocolService : IScpiProtocolService
         await SendOutputCommand(1, false, ct);
         await SendOutputCommand(2, false, ct);
         await SendOutputCommand(3, false, ct);
+        await ResetAllChannelParameters(ct);
+    }
+
+    private async Task ResetAllChannelParameters(CancellationToken ct)
+    {
+        for (int channel = 1; channel <= 3; channel++)
+        {
+            await ResetParameterWithReadbackAsync(
+                channel,
+                "frequency",
+                [ScpiCommandBuilder.SetFrequency(channel, 0)],
+                ScpiCommandBuilder.ReadFrequency(channel),
+                IsZeroReadback,
+                ct);
+
+            await ResetParameterWithReadbackAsync(
+                channel,
+                "amplitude",
+                [
+                    ScpiCommandBuilder.SetAmplitude(channel, 0),
+                    SetAmplitudeRaw(channel, "0"),
+                    SetAmplitudeRaw(channel, "00000")
+                ],
+                ScpiCommandBuilder.ReadAmplitude(channel),
+                IsZeroReadback,
+                ct);
+
+            await ResetParameterWithReadbackAsync(
+                channel,
+                "offset",
+                [ScpiCommandBuilder.SetOffset(channel, 0)],
+                ScpiCommandBuilder.ReadOffset(channel),
+                IsOffsetZeroReadback,
+                ct);
+
+            await ResetParameterWithReadbackAsync(
+                channel,
+                "phase",
+                [ScpiCommandBuilder.SetPhase(channel, 0)],
+                ScpiCommandBuilder.ReadPhase(channel),
+                IsZeroReadback,
+                ct);
+        }
+    }
+
+    private async Task ResetParameterWithReadbackAsync(
+        int channel,
+        string parameterName,
+        IReadOnlyList<string> commands,
+        string readCommand,
+        Func<string, bool> isExpected,
+        CancellationToken ct)
+    {
+        for (int attempt = 1; attempt <= ParameterResetAttempts; attempt++)
+        {
+            string command = commands[Math.Min(attempt - 1, commands.Count - 1)];
+            await _serial.SendCommandAsync(command, ct);
+            await Task.Delay(ParameterResetReadbackDelayMs, ct);
+
+            string raw = await SafeQueryParameterAsync(readCommand, ct);
+            if (isExpected(raw))
+            {
+                _logger.LogDebug(
+                    "PARAMETER RESET CH{Channel} {Parameter}: command={Command} raw={Raw} attempt={Attempt}",
+                    channel,
+                    parameterName,
+                    command,
+                    raw,
+                    attempt);
+                return;
+            }
+
+            if (attempt < ParameterResetAttempts)
+            {
+                _logger.LogWarning(
+                    "PARAMETER RESET RETRY CH{Channel} {Parameter}: command={Command} raw={Raw} attempt={Attempt}",
+                    channel,
+                    parameterName,
+                    command,
+                    raw,
+                    attempt);
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "PARAMETER RESET FAILED CH{Channel} {Parameter}: command={Command} raw={Raw} attempts={Attempts}",
+                    channel,
+                    parameterName,
+                    command,
+                    raw,
+                    attempt);
+            }
+        }
+    }
+
+    private async Task<string> SafeQueryParameterAsync(string command, CancellationToken ct)
+    {
+        try
+        {
+            return await _serial.QueryAsync(command, ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "PARAMETER RESET READBACK failed for {Command}", command);
+            return "";
+        }
+    }
+
+    private static bool IsZeroReadback(string raw)
+    {
+        return double.TryParse(raw.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value)
+            && Math.Abs(value) < 0.000001;
+    }
+
+    private static bool IsOffsetZeroReadback(string raw)
+    {
+        if (!double.TryParse(raw.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
+            return false;
+
+        return Math.Abs(value) < 0.000001 || Math.Abs(value - 10000.0) < 0.000001;
+    }
+
+    private static string SetAmplitudeRaw(int channel, string value)
+    {
+        string prefix = channel switch
+        {
+            1 => "WMA",
+            2 => "WFA",
+            3 => "TFA",
+            _ => throw new ArgumentOutOfRangeException(nameof(channel))
+        };
+
+        return prefix + value;
     }
 
     private async Task EnsureIndependentOutputSwitchingAsync(string context, CancellationToken ct)
     {
-        string before = await QuerySyncStateAsync(7, ct);
-        await _serial.SendCommandAsync(ScpiCommandBuilder.SetSync(7, false), ct);
-        string after = await QuerySyncStateAsync(7, ct);
+        int[] syncTypes = [0, 1, 2, 3, 7];
+        var states = new List<string>();
+
+        foreach (int syncType in syncTypes)
+        {
+            string before = await QuerySyncStateAsync(syncType, ct);
+            await _serial.SendCommandAsync(ScpiCommandBuilder.SetSync(syncType, false), ct);
+            states.Add($"RSA{syncType}:{before}->USD{syncType}");
+        }
 
         _logger.LogInformation(
-            "SYNC READBACK {Context}: switch sync RSA7 before={Before} after USD7={After}",
+            "SYNC READBACK {Context}: independent channel sync {States}",
             context,
-            before,
-            after);
+            string.Join(" ", states));
     }
 
     private async Task<string> QuerySyncStateAsync(int syncType, CancellationToken ct)
@@ -404,17 +544,66 @@ public sealed class ScpiProtocolService : IScpiProtocolService
         };
     }
 
-    private async Task SetPhaseForDirection(int leadChannel, int lagChannel, RotationDirection direction, CancellationToken ct)
+    private static string FormatFrequencyReadback(string raw)
+    {
+        if (!double.TryParse(raw.Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
+            return raw;
+
+        double frequencyKhz = value / 1000.0;
+        return frequencyKhz.ToString("0.######", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatAmplitudeReadback(string raw)
+    {
+        var trimmed = raw.Trim();
+        if (!double.TryParse(trimmed, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
+            return raw;
+
+        double amplitudeV = trimmed.Contains('.') && value <= 20.0 ? value : value / 10000.0;
+        return amplitudeV.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatOffsetReadback(string raw)
+    {
+        var trimmed = raw.Trim();
+        if (!double.TryParse(trimmed, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
+            return raw;
+
+        if (trimmed.Contains('.') || value == 0)
+            return value.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+
+        double offsetV = (value - 10000.0) / 1000.0;
+        return offsetV.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private static string FormatPhaseReadback(string raw)
+    {
+        var trimmed = raw.Trim();
+        if (!double.TryParse(trimmed, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double value))
+            return raw;
+
+        double phaseDegrees;
+        if (trimmed.Contains('.') && value <= 360.0)
+            phaseDegrees = value;
+        else if (value >= 10000.0)
+            phaseDegrees = value / 1000.0;
+        else
+            phaseDegrees = value / 10.0;
+
+        return phaseDegrees.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+    }
+
+    private async Task SetQuadraturePhaseAsync(int firstChannel, int secondChannel, RotationDirection direction, double firstElectricalPhase, double secondElectricalPhase, CancellationToken ct)
     {
         if (direction == RotationDirection.Forward)
         {
-            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(leadChannel, 90), ct);
-            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(lagChannel, 0), ct);
+            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(firstChannel, firstElectricalPhase), ct);
+            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(secondChannel, 90 + secondElectricalPhase), ct);
         }
         else
         {
-            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(leadChannel, 0), ct);
-            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(lagChannel, 90), ct);
+            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(firstChannel, 90 + firstElectricalPhase), ct);
+            await _serial.SendCommandAsync(ScpiCommandBuilder.SetPhase(secondChannel, secondElectricalPhase), ct);
         }
     }
 

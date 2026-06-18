@@ -15,7 +15,7 @@ public class ScpiProtocolServiceTests
         var serial = new FakeSerialPortService();
         var protocol = new ScpiProtocolService(serial);
 
-        await protocol.SetShakingSwing(axis, frequency: 1, amplitude: 2);
+        await protocol.SetShakingSwing(axis, frequency: 1, amplitude: 2, phase: 0);
 
         var outputCommands = serial.SentCommands
             .Where(IsOutputCommand)
@@ -41,6 +41,22 @@ public class ScpiProtocolServiceTests
         serial.GetOutputState(2).Should().BeFalse();
         serial.GetOutputState(3).Should().BeFalse();
         serial.Queries.Should().Contain(["RMN", "RFN", "RTN"]);
+        serial.SentCommands.Should().ContainInOrder(
+            "WMF000000000", "WMA0.000", "WMO 0.000", "WMP0.0",
+            "WFF000000000", "WFA0.000", "WFO 0.000", "WFP0.0",
+            "TFF000000000", "TFA0.000", "TFO 0.000", "TFP0.0");
+    }
+
+    [Fact]
+    public async Task TurnOffAll_RetriesCh2AmplitudeResetUntilReadbackIsZero()
+    {
+        var serial = new FakeSerialPortService();
+        serial.SetQueryResponses("RFA", "41690", "41690", "0");
+        var protocol = new ScpiProtocolService(serial);
+
+        await protocol.TurnOffAll();
+
+        serial.SentCommands.Should().ContainInOrder("WFA0.000", "WFA0", "WFA00000");
     }
 
     [Fact]
@@ -50,9 +66,64 @@ public class ScpiProtocolServiceTests
         serial.SetQueryResponses("RMN", "0", "0", "255");
         var protocol = new ScpiProtocolService(serial);
 
-        await protocol.SetShakingSwing(Axis.X, frequency: 1, amplitude: 2);
+        await protocol.SetShakingSwing(Axis.X, frequency: 1, amplitude: 2, phase: 0);
 
         serial.SentCommands.Count(command => command == "WMN1").Should().Be(2);
+    }
+
+    [Theory]
+    [InlineData(RotationDirection.Forward, "WFP10.0", "TFP110.0")]
+    [InlineData(RotationDirection.Reverse, "WFP100.0", "TFP20.0")]
+    public async Task SetRotation_XAxis_UsesCustomerPhaseDirection(
+        RotationDirection direction,
+        string expectedCh2Phase,
+        string expectedCh3Phase)
+    {
+        var serial = new FakeSerialPortService();
+        var protocol = new ScpiProtocolService(serial);
+
+        await protocol.SetRotation(Axis.X, direction, frequency: 10, amplitudeA: 1, amplitudeB: 1, phaseA: 10, phaseB: 20);
+
+        var phaseCommands = serial.SentCommands
+            .Where(command => command.StartsWith("WFP") || command.StartsWith("TFP"))
+            .TakeLast(2)
+            .ToArray();
+
+        phaseCommands.Should().Equal(expectedCh2Phase, expectedCh3Phase);
+    }
+
+    [Fact]
+    public async Task SetRotation_DisablesChannelSynchronizationBeforeOutput()
+    {
+        var serial = new FakeSerialPortService();
+        var protocol = new ScpiProtocolService(serial);
+
+        await protocol.SetRotation(Axis.X, RotationDirection.Forward, frequency: 10, amplitudeA: 1, amplitudeB: 1, phaseA: 0, phaseB: 0);
+
+        serial.SentCommands.Should().ContainInOrder("USD0", "USD1", "USD2", "USD3", "USD7");
+        serial.Queries.Count(command => command.StartsWith("RSA")).Should().Be(5);
+        serial.Queries.Where(command => command.StartsWith("RSA")).Should().Equal("RSA0", "RSA1", "RSA2", "RSA3", "RSA7");
+    }
+
+    [Theory]
+    [InlineData(RotationDirection.Forward, "WFP10.0", "TFP110.0")]
+    [InlineData(RotationDirection.Reverse, "WFP100.0", "TFP20.0")]
+    public async Task SetConicalSwing_XAxis_UsesSameCustomerPhaseDirection(
+        RotationDirection direction,
+        string expectedCh2Phase,
+        string expectedCh3Phase)
+    {
+        var serial = new FakeSerialPortService();
+        var protocol = new ScpiProtocolService(serial);
+
+        await protocol.SetConicalSwing(Axis.X, direction, frequency: 10, offset: 0.1, amplitudeA: 1, amplitudeB: 1, phaseA: 10, phaseB: 20);
+
+        var phaseCommands = serial.SentCommands
+            .Where(command => command.StartsWith("WFP") || command.StartsWith("TFP"))
+            .TakeLast(2)
+            .ToArray();
+
+        phaseCommands.Should().Equal(expectedCh2Phase, expectedCh3Phase);
     }
 
     [Theory]
@@ -69,6 +140,62 @@ public class ScpiProtocolServiceTests
         var readback = await protocol.ReadChannelAsync(1);
 
         readback.OutputState.Should().Be(expectedState);
+    }
+
+    [Fact]
+    public async Task ReadChannelAsync_FormatsDeviceEncodedReadbackValues()
+    {
+        var serial = new FakeSerialPortService();
+        serial.SetQueryResponses("RMF", "10.000000");
+        serial.SetQueryResponses("RMA", "41690");
+        serial.SetQueryResponses("RMO", "0");
+        serial.SetQueryResponses("RMP", "34600");
+        var protocol = new ScpiProtocolService(serial);
+
+        var readback = await protocol.ReadChannelAsync(1);
+
+        readback.Frequency.Should().Be("0.01");
+        readback.Amplitude.Should().Be("4.169");
+        readback.Offset.Should().Be("0");
+        readback.Phase.Should().Be("34.6");
+    }
+
+    [Fact]
+    public async Task ReadChannelAsync_FormatsFrequencyReadbackAsDeviceKhz()
+    {
+        var serial = new FakeSerialPortService();
+        serial.SetQueryResponses("RMF", "10000000.000000");
+        var protocol = new ScpiProtocolService(serial);
+
+        var readback = await protocol.ReadChannelAsync(1);
+
+        readback.Frequency.Should().Be("10000");
+    }
+
+    [Fact]
+    public async Task ReadChannelAsync_FormatsProtocolDocumentPhaseReadbackValues()
+    {
+        var serial = new FakeSerialPortService();
+        serial.SetQueryResponses("RMP", "1289");
+        var protocol = new ScpiProtocolService(serial);
+
+        var readback = await protocol.ReadChannelAsync(1);
+
+        readback.Phase.Should().Be("128.9");
+    }
+
+    [Fact]
+    public async Task ReadChannelAsync_KeepsAlreadyFormattedDecimalReadbackValues()
+    {
+        var serial = new FakeSerialPortService();
+        serial.SetQueryResponses("RMA", "2.887");
+        serial.SetQueryResponses("RMP", "90.000");
+        var protocol = new ScpiProtocolService(serial);
+
+        var readback = await protocol.ReadChannelAsync(1);
+
+        readback.Amplitude.Should().Be("2.887");
+        readback.Phase.Should().Be("90");
     }
 
     private static bool IsOutputCommand(string command)

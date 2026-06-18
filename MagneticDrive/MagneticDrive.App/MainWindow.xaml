@@ -67,7 +67,7 @@
                         <RadioButton Content="旋转运动" Checked="OnNavChecked" Tag="Rotation" Style="{StaticResource ButtonNav}"/>
                         <RadioButton Content="滚动运动" Checked="OnNavChecked" Tag="Rolling" Style="{StaticResource ButtonNav}"/>
                         <RadioButton Content="锥形摆动" Checked="OnNavChecked" Tag="ConicalSwing" Style="{StaticResource ButtonNav}"/>
-                        <RadioButton Content="摇动摆动" Checked="OnNavChecked" Tag="ShakingSwing" Style="{StaticResource ButtonNav}"/>
+                        <RadioButton Content="正弦摆动" Checked="OnNavChecked" Tag="ShakingSwing" Style="{StaticResource ButtonNav}"/>
                         <RadioButton Content="螺旋运动" Checked="OnNavChecked" Tag="Helical" Style="{StaticResource ButtonNav}"/>
                         <RadioButton Content="定向对齐" Checked="OnNavChecked" Tag="Directional" Style="{StaticResource ButtonNav}"/>
                         <RadioButton Content="实时驱动" Checked="OnNavChecked" Tag="RealTime" Style="{StaticResource ButtonNav}"/>

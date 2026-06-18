@@ -20,9 +20,12 @@ public sealed class NumberTextConverter : IValueConverter
     {
         var text = value?.ToString();
         if (string.IsNullOrWhiteSpace(text))
-            return ZeroValue(targetType);
+            return Binding.DoNothing;
 
         var destinationType = Nullable.GetUnderlyingType(targetType) ?? targetType;
+        if (IsFloatingPointType(destinationType) && IsIncompleteDecimalText(text, culture))
+            return Binding.DoNothing;
+
         if (destinationType == typeof(double) &&
             double.TryParse(text, NumberStyles.Float, culture, out var doubleValue))
             return doubleValue;
@@ -39,19 +42,21 @@ public sealed class NumberTextConverter : IValueConverter
             int.TryParse(text, NumberStyles.Integer, culture, out var intValue))
             return intValue;
 
-        return ZeroValue(targetType);
+        return Binding.DoNothing;
     }
 
-    private static object ZeroValue(Type targetType)
+    private static bool IsFloatingPointType(Type type)
     {
-        var destinationType = Nullable.GetUnderlyingType(targetType) ?? targetType;
-        if (destinationType == typeof(float))
-            return 0f;
-        if (destinationType == typeof(decimal))
-            return 0m;
-        if (destinationType == typeof(int))
-            return 0;
+        return type == typeof(double) || type == typeof(float) || type == typeof(decimal);
+    }
 
-        return 0d;
+    private static bool IsIncompleteDecimalText(string text, CultureInfo culture)
+    {
+        var trimmed = text.Trim();
+        var decimalSeparator = culture.NumberFormat.NumberDecimalSeparator;
+
+        return trimmed == decimalSeparator ||
+               trimmed == "-" + decimalSeparator ||
+               trimmed.EndsWith(decimalSeparator, StringComparison.Ordinal);
     }
 }

@@ -3,6 +3,7 @@ using FluentAssertions;
 using MagneticDrive.Models;
 using MagneticDrive.Services;
 using MagneticDrive.ViewModels;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace MagneticDrive.Tests;
@@ -16,9 +17,10 @@ public class ViewModelSafetyTests
     public async Task Rolling_StartOutput_MapsRollingAxisToExpectedProtocolAxis(Axis selectedAxis, Axis expectedProtocolAxis)
     {
         var protocol = new Mock<IScpiProtocolService>();
-        var vm = new RollingViewModel(Mock.Of<ISerialPortService>(), protocol.Object, CreateSettings())
+        var serialPort = Mock.Of<ISerialPortService>();
+        var settings = CreateSettings();
+        var vm = new RollingViewModel(serialPort, protocol.Object, settings, CreateConnectedSession(serialPort, protocol.Object, settings))
         {
-            IsConnected = true,
             SelectedAxis = selectedAxis,
             MagneticField = 1,
             Frequency = 1
@@ -32,6 +34,40 @@ public class ViewModelSafetyTests
             1,
             It.IsAny<double>(),
             It.IsAny<double>(),
+            It.IsAny<double>(),
+            It.IsAny<double>(),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Rotation_StartOutput_PassesCalculatedElectricalPhaseAngles()
+    {
+        var protocol = new Mock<IScpiProtocolService>();
+        var settings = CreateSettings();
+        settings.Device.Y.Resistance = 11.41;
+        settings.Device.Y.Inductance = 0.4;
+        settings.Power.Y.OutputResistance = 25;
+        settings.Device.Z.Resistance = 51.34;
+        settings.Device.Z.Inductance = 0.51;
+        settings.Power.Z.OutputResistance = 0;
+        var serialPort = Mock.Of<ISerialPortService>();
+        var vm = new RotationViewModel(serialPort, protocol.Object, settings, CreateConnectedSession(serialPort, protocol.Object, settings))
+        {
+            SelectedAxis = Axis.X,
+            MagneticField = 0.1,
+            Frequency = 10
+        };
+
+        await vm.StartOutputCommand.ExecuteAsync(null);
+
+        protocol.Verify(p => p.SetRotation(
+            Axis.X,
+            RotationDirection.Forward,
+            10,
+            It.IsAny<double>(),
+            It.IsAny<double>(),
+            It.Is<double>(phase => Math.Abs(phase - 34.616165676) < 0.0001),
+            It.Is<double>(phase => Math.Abs(phase - 31.970657044) < 0.0001),
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
@@ -90,6 +126,17 @@ public class ViewModelSafetyTests
         {
             Device = new DeviceParameters { X = Axis(), Y = Axis(), Z = Axis() },
             Power = new PowerParameters { X = Power(), Y = Power(), Z = Power() }
+        };
+    }
+
+    private static DeviceSessionService CreateConnectedSession(
+        ISerialPortService serialPort,
+        IScpiProtocolService protocol,
+        SystemSettings settings)
+    {
+        return new DeviceSessionService(serialPort, protocol, settings, NullLogger<DeviceSessionService>.Instance)
+        {
+            IsConnected = true
         };
     }
 

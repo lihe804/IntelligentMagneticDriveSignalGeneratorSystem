@@ -56,27 +56,27 @@
                                             <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="X 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
                                             <TextBlock Text="线圈常数 (mT/A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding CoilConstantX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
                                             <TextBlock Text="阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding ResistanceX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
-                                            <TextBlock Text="电感 (mH)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="电感 (H)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceX, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
                                             <TextBlock Text="最大电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxCurrentX, Converter={StaticResource NumberTextConverter}}"/>
                                         </StackPanel>
                                         <StackPanel>
                                             <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Y 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
                                             <TextBlock Text="线圈常数 (mT/A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding CoilConstantY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
                                             <TextBlock Text="阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding ResistanceY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
-                                            <TextBlock Text="电感 (mH)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="电感 (H)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceY, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
                                             <TextBlock Text="最大电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxCurrentY, Converter={StaticResource NumberTextConverter}}"/>
                                         </StackPanel>
                                         <StackPanel>
                                             <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding SelectedCoilAxis}" Value="Z 轴"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></StackPanel.Style>
                                             <TextBlock Text="线圈常数 (mT/A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding CoilConstantZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
                                             <TextBlock Text="阻抗 (Ω)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding ResistanceZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
-                                            <TextBlock Text="电感 (mH)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
+                                            <TextBlock Text="电感 (H)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding InductanceZ, Converter={StaticResource NumberTextConverter}}" Margin="0,0,0,8"/>
                                             <TextBlock Text="最大电流 (A)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MaxCurrentZ, Converter={StaticResource NumberTextConverter}}"/>
                                         </StackPanel>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                                        <TextBlock Text="电感-频率补偿 (mH)" Style="{StaticResource TextSection}"/>
+                                        <TextBlock Text="电感-频率补偿 (H)" Style="{StaticResource TextSection}"/>
                                         <Grid>
                                             <Grid.RowDefinitions><RowDefinition Height="28"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/><RowDefinition Height="32"/></Grid.RowDefinitions>
                                             <Grid.ColumnDefinitions><ColumnDefinition Width="80"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>

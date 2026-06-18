@@ -72,13 +72,26 @@ public partial class ConicalSwingViewModel : MotionModeViewModel
         if (!CheckValidOrWarn()) return;
 
         var (deviceA, powerA, deviceB, powerB, offsetDevice, offsetPower) = GetAxisConfig();
-        double ampA = CalculateVoltage(MagneticField, deviceA, powerA, Frequency);
-        double ampB = CalculateVoltage(MagneticField, deviceB, powerB, Frequency);
+        var resultA = CalculateAxis(Axis.X, MagneticField, deviceA, powerA, Frequency);
+        var resultB = CalculateAxis(Axis.X, MagneticField, deviceB, powerB, Frequency);
+        if (!ValidateCalculationOrWarn(resultA, resultB)) return;
+
         // 偏置磁场使用极低频率（0.001Hz）近似直流，因为 CalculateVoltage 需要频率参数计算感抗
         double offsetVoltage = CalculateDcVoltage(OffsetField, offsetDevice, offsetPower);
 
-        await Protocol.SetConicalSwing(SelectedAxis, Direction, Frequency, offsetVoltage, ampA, ampB);
-        MarkOutputStarted("锥形摆动");
+        await RunOutputAsync(
+            "锥形摆动",
+            ct => Protocol.SetConicalSwing(
+                SelectedAxis,
+                Direction,
+                Frequency,
+                offsetVoltage,
+                resultA.SignalGeneratorVoltageVpp,
+                resultB.SignalGeneratorVoltageVpp,
+                resultA.PhaseAngleDegree,
+                resultB.PhaseAngleDegree,
+                ct),
+            () => SetActiveChannels(1, 2, 3));
     }
 
     /// <summary>切换旋转方向</summary>

@@ -46,7 +46,7 @@ public partial class MainViewModel : ObservableObject
             MotionMode.Rotation => "旋转运动：两通道正弦波，90°相位差产生旋转磁场",
             MotionMode.Rolling => "滚动运动：两通道正弦波驱动滚动",
             MotionMode.ConicalSwing => "锥形摆动：旋转磁场 + 偏置磁场",
-            MotionMode.ShakingSwing => "摇动摆动：单通道正弦驱动",
+            MotionMode.ShakingSwing => "正弦摆动：单通道正弦驱动",
             MotionMode.Helical => "螺旋运动：旋转磁场驱动螺旋前进",
             MotionMode.Directional => "定向对齐：三通道直流输出，恒定偏置",
             MotionMode.RealTime => "实时驱动：实时切换轴向和参数",

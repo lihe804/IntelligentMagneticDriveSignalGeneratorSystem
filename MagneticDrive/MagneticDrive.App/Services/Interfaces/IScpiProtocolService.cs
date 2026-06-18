@@ -8,9 +8,9 @@ namespace MagneticDrive.Services;
 /// </summary>
 public interface IScpiProtocolService
 {
-    Task SetRotation(Axis axis, RotationDirection direction, double frequency, double amplitudeA, double amplitudeB, CancellationToken ct = default);
-    Task SetConicalSwing(Axis axis, RotationDirection direction, double frequency, double offset, double amplitudeA, double amplitudeB, CancellationToken ct = default);
-    Task SetShakingSwing(Axis axis, double frequency, double amplitude, CancellationToken ct = default);
+    Task SetRotation(Axis axis, RotationDirection direction, double frequency, double amplitudeA, double amplitudeB, double phaseA, double phaseB, CancellationToken ct = default);
+    Task SetConicalSwing(Axis axis, RotationDirection direction, double frequency, double offset, double amplitudeA, double amplitudeB, double phaseA, double phaseB, CancellationToken ct = default);
+    Task SetShakingSwing(Axis axis, double frequency, double amplitude, double phase, CancellationToken ct = default);
     Task SetDirectional(double offsetX, double offsetY, double offsetZ, CancellationToken ct = default);
     Task TurnOffAll(CancellationToken ct = default);
     Task<bool> PingAsync(CancellationToken ct = default);

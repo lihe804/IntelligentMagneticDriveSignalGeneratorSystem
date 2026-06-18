@@ -6,7 +6,27 @@
 /// </summary>
 public class PowerParameters
 {
-    public PowerAxisParameters X { get; set; } = new();
-    public PowerAxisParameters Y { get; set; } = new();
-    public PowerAxisParameters Z { get; set; } = new();
+    public PowerAxisParameters X { get; set; } = new()
+    {
+        MaxOutputCurrent = 1.0,
+        MaxOutputVoltage = 200.0,
+        Gain = 20.0,
+        OutputResistance = 25.0
+    };
+
+    public PowerAxisParameters Y { get; set; } = new()
+    {
+        MaxOutputCurrent = 1.0,
+        MaxOutputVoltage = 200.0,
+        Gain = 20.0,
+        OutputResistance = 25.0
+    };
+
+    public PowerAxisParameters Z { get; set; } = new()
+    {
+        MaxOutputCurrent = 1.0,
+        MaxOutputVoltage = 200.0,
+        Gain = 20.0,
+        OutputResistance = 0.0
+    };
 }

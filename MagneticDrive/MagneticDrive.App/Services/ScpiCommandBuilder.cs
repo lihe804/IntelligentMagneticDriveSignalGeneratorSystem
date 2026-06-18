@@ -22,14 +22,13 @@ public static class ScpiCommandBuilder
 
     /// <summary>
     /// 生成频率设置命令。
-    /// 频率以微赫兹（μHz）为单位传输，9 位数字，不足前补零。
-    /// 协议文档写"14位"但所有示例均为 9 位，以示例为准。
+    /// 设备实测按 Hz 数值解释数据实体；整数部分不足 9 位前补零。
+    /// 例如 10 Hz 应发送 000000010，设备屏幕显示 0.010 kHz。
     /// </summary>
     public static string SetFrequency(int channel, double frequencyHz)
     {
-        long microHz = (long)Math.Round(frequencyHz * 1e6, MidpointRounding.AwayFromZero);
-        if (microHz < 0 || microHz > 999999999)
-            throw new ArgumentOutOfRangeException(nameof(frequencyHz), "频率超出范围 (0 ~ 999.999999 Hz)");
+        if (frequencyHz < 0 || frequencyHz >= 1_000_000_000)
+            throw new ArgumentOutOfRangeException(nameof(frequencyHz), "频率超出范围 (0 ~ 999999999.999 Hz)");
 
         string prefix = channel switch
         {
@@ -38,7 +37,17 @@ public static class ScpiCommandBuilder
             3 => "TFF",
             _ => throw new ArgumentOutOfRangeException(nameof(channel))
         };
-        return prefix + microHz.ToString("D9");
+
+        return prefix + FormatFrequencyValue(frequencyHz);
+    }
+
+    private static string FormatFrequencyValue(double frequencyHz)
+    {
+        var rounded = Math.Round(frequencyHz, 9, MidpointRounding.AwayFromZero);
+        var text = rounded.ToString("0.#########", CultureInfo.InvariantCulture);
+        var parts = text.Split('.');
+        var integerPart = parts[0].PadLeft(9, '0');
+        return parts.Length == 1 ? integerPart : integerPart + "." + parts[1];
     }
 
     /// <summary>生成幅值设置命令。幅值以伏特为单位，保留 3 位小数。</summary>
@@ -80,8 +89,8 @@ public static class ScpiCommandBuilder
         return prefix + waveformCode.ToString();
     }
 
-    /// <summary>生成相位设置命令。整数度。</summary>
-    public static string SetPhase(int channel, int phaseDegrees)
+    /// <summary>生成相位设置命令。协议要求以度为单位，保留 1 位小数。</summary>
+    public static string SetPhase(int channel, double phaseDegrees)
     {
         string prefix = channel switch
         {
@@ -90,7 +99,13 @@ public static class ScpiCommandBuilder
             3 => "TFP",
             _ => throw new ArgumentOutOfRangeException(nameof(channel))
         };
-        return prefix + phaseDegrees.ToString();
+        return prefix + NormalizePhase(phaseDegrees).ToString("F1", CultureInfo.InvariantCulture);
+    }
+
+    private static double NormalizePhase(double phaseDegrees)
+    {
+        var normalized = phaseDegrees % 360.0;
+        return normalized < 0 ? normalized + 360.0 : normalized;
     }
 
     /// <summary>生成通道输出开关命令。1=开, 0=关。</summary>

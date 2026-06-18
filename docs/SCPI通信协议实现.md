@@ -84,7 +84,7 @@ return prefix + microHz.ToString("D9");
 
 | 常量 | 代码值 | 含义 | 使用场景 |
 |------|--------|------|---------|
-| `WaveformSine` | 0 | 正弦波 | 旋转、滚动、摇动、螺旋 |
+| `WaveformSine` | 0 | 正弦波 | 旋转、滚动、正弦摆动、螺旋 |
 | `WaveformDcOffset` | 5 | 直流偏置 | 锥形偏置轴 (Y/Z)、定向对齐 (Y/Z) |
 | `WaveformDc` | 6 | 纯直流 | 锥形偏置轴 (X)、定向对齐 (X) |
 
@@ -108,15 +108,16 @@ return prefix + microHz.ToString("D9");
 
 | 协议命令 | 代码方法 | 格式 | 实现状态 |
 |----------|---------|------|---------|
-| WMP (CH1) | `ScpiCommandBuilder.SetPhase(1, deg)` | `WMPxxx` | ✅ |
-| WFP (CH2) | `ScpiCommandBuilder.SetPhase(2, deg)` | `WFPxxx` | ✅ |
-| TFP (CH3) | `ScpiCommandBuilder.SetPhase(3, deg)` | `TFPxxx` | ✅ |
+| WMP (CH1) | `ScpiCommandBuilder.SetPhase(1, deg)` | `WMPxxx.x` | ✅ |
+| WFP (CH2) | `ScpiCommandBuilder.SetPhase(2, deg)` | `WFPxxx.x` | ✅ |
+| TFP (CH3) | `ScpiCommandBuilder.SetPhase(3, deg)` | `TFPxxx.x` | ✅ |
 
-**代码位置**：`ScpiCommandBuilder.cs:83-91`，Phase 为整数度。
+**代码位置**：`ScpiCommandBuilder.cs:83-91`，Phase 按协议保留 1 位小数。
 
-**相位使用逻辑**（`ScpiProtocolService.SetPhaseForDirection`）：
-- 正向旋转：领先通道 90°，滞后通道 0°
-- 反向旋转：领先通道 0°，滞后通道 90°
+**相位使用逻辑**（`ScpiProtocolService.SetQuadraturePhaseAsync`）：
+- 正向旋转：第一个通道 `ΦA`，第二个通道 `90° + ΦB`
+- 反向旋转：第一个通道 `90° + ΦA`，第二个通道 `ΦB`
+- `ΦA/ΦB` 来自 Excel 公式 `DEGREES(ATAN(XL / R_total))`，用于补偿各轴线圈阻抗相位。
 
 ### 3.6 输出开关
 
@@ -231,7 +232,7 @@ KEY01 ~ KEY20（模拟物理按键：WAVE/MEAS/SWEEP/MOD/SYNC/SYS/MORE/CH1/CH2/F
 | `SetAmplitude(ch, v)` | channel 1-3, amplitudeV double | `"WMA1.234"` | 所有模式 |
 | `SetOffset(ch, v)` | channel 1-3, offsetV double | `"WMO 1.500"` | 锥形/定向模式 |
 | `SetWaveform(ch, code)` | channel 1-3, waveformCode int | `"WMW0"` | 所有模式初始化 |
-| `SetPhase(ch, deg)` | channel 1-3, phaseDegrees int | `"WMP90"` | 旋转/锥形模式 |
+| `SetPhase(ch, deg)` | channel 1-3, phaseDegrees int | `"WMP90.0"` | 旋转/锥形模式 |
 | `SetOutput(ch, on)` | channel 1-3, on bool | `"WMN1"` / `"WMN0"` | 所有模式启停 |
 
 **异常行为**：

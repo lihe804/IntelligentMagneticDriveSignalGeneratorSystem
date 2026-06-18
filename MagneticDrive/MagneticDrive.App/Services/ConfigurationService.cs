@@ -78,6 +78,8 @@ public sealed class ConfigurationService : IConfigurationService
 
         settings.RefreshFrequency = GetDouble(xml, "UserParameters", "RefreshFrequency", 1.0);
 
+        MigrateLegacyElectricalSettings(settings);
+
         return settings;
     }
 
@@ -163,5 +165,55 @@ public sealed class ConfigurationService : IConfigurationService
                 table.Add(new InductancePoint { Frequency = f, Inductance = l });
         }
         return table;
+    }
+
+    private static void MigrateLegacyElectricalSettings(SystemSettings settings)
+    {
+        if (LooksLikeLegacyDemoSettings(settings))
+        {
+            var communication = settings.Communication;
+            var refreshFrequency = settings.RefreshFrequency;
+            var defaults = new SystemSettings();
+
+            settings.Device = defaults.Device;
+            settings.Power = defaults.Power;
+            settings.Communication = communication;
+            settings.RefreshFrequency = refreshFrequency;
+            return;
+        }
+
+        MigrateLegacyInductanceUnit(settings.Device.X);
+        MigrateLegacyInductanceUnit(settings.Device.Y);
+        MigrateLegacyInductanceUnit(settings.Device.Z);
+    }
+
+    private static bool LooksLikeLegacyDemoSettings(SystemSettings settings)
+    {
+        return IsClose(settings.Device.X.CoilConstant, 2.5) &&
+               IsClose(settings.Device.Y.CoilConstant, 2.4) &&
+               IsClose(settings.Device.Z.CoilConstant, 2.2) &&
+               IsClose(settings.Device.X.Inductance, 5.0) &&
+               IsClose(settings.Device.Y.Inductance, 5.5) &&
+               IsClose(settings.Device.Z.Inductance, 6.0) &&
+               IsClose(settings.Power.X.Gain, 10.0) &&
+               IsClose(settings.Power.Y.Gain, 10.0) &&
+               IsClose(settings.Power.Z.Gain, 10.0);
+    }
+
+    private static void MigrateLegacyInductanceUnit(AxisParameters axis)
+    {
+        if (axis.Inductance > 2.0)
+            axis.Inductance /= 1000.0;
+
+        if (axis.InductanceTable is not { Count: > 0 })
+            return;
+
+        foreach (var point in axis.InductanceTable.Where(point => point.Inductance > 2.0))
+            point.Inductance /= 1000.0;
+    }
+
+    private static bool IsClose(double actual, double expected)
+    {
+        return Math.Abs(actual - expected) < 0.000001;
     }
 }

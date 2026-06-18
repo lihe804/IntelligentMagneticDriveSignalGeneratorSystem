@@ -8,11 +8,37 @@
 public class DeviceParameters
 {
     /// <summary>X轴（通道1）亥姆霍兹线圈参数</summary>
-    public AxisParameters X { get; set; } = new();
+    public AxisParameters X { get; set; } = NewAxis(21.22, 11.41, 0.40, 1.0, 0.40, 0.28, 0.24, 0.22);
 
     /// <summary>Y轴（通道2）亥姆霍兹线圈参数</summary>
-    public AxisParameters Y { get; set; } = new();
+    public AxisParameters Y { get; set; } = NewAxis(21.22, 11.41, 0.40, 1.0, 0.40, 0.28, 0.24, 0.22);
 
     /// <summary>Z轴（通道3）亥姆霍兹线圈参数</summary>
-    public AxisParameters Z { get; set; } = new();
+    public AxisParameters Z { get; set; } = NewAxis(22.46, 51.34, 0.51, 1.0, 0.51, 0.34, 0.30, 0.28);
+
+    private static AxisParameters NewAxis(
+        double coilConstant,
+        double resistance,
+        double inductance,
+        double maxCurrent,
+        double l10,
+        double l20,
+        double l30,
+        double l40)
+    {
+        return new AxisParameters
+        {
+            CoilConstant = coilConstant,
+            Resistance = resistance,
+            Inductance = inductance,
+            MaxCurrent = maxCurrent,
+            InductanceTable =
+            [
+                new() { Frequency = 10, Inductance = l10 },
+                new() { Frequency = 20, Inductance = l20 },
+                new() { Frequency = 30, Inductance = l30 },
+                new() { Frequency = 40, Inductance = l40 }
+            ]
+        };
+    }
 }

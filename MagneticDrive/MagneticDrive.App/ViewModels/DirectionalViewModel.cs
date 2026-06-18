@@ -60,7 +60,9 @@ public partial class DirectionalViewModel : MotionModeViewModel
         double offsetY = CalculateDcVoltage(MagneticFieldY, Settings.Device.Y, Settings.Power.Y);
         double offsetZ = CalculateDcVoltage(MagneticFieldZ, Settings.Device.Z, Settings.Power.Z);
 
-        await Protocol.SetDirectional(offsetX, offsetY, offsetZ);
-        MarkOutputStarted("定向对齐");
+        await RunOutputAsync(
+            "定向对齐",
+            ct => Protocol.SetDirectional(offsetX, offsetY, offsetZ, ct),
+            () => SetActiveChannels(1, 2, 3));
     }
 }

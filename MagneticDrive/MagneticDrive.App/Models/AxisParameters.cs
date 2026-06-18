@@ -21,7 +21,7 @@ public class AxisParameters
     public double Resistance { get; set; }
 
     /// <summary>
-    /// 线圈电感 (mH)。
+    /// 线圈电感 (H)。
     /// 线圈的感抗分量，在交流工况下与频率共同决定阻抗大小，
     /// 频率越高所需驱动电压越大，因此电感值直接限制了系统的最大工作频率。
     /// </summary>
@@ -42,40 +42,48 @@ public class AxisParameters
     public List<InductancePoint> InductanceTable { get; set; } = new();
 
     /// <summary>
-    /// 获取指定频率下的实际电感值 (mH)。
+    /// 获取指定频率下的实际电感值 (H)。
     /// 若补偿表为空，返回固定 <see cref="Inductance"/> 值；
     /// 若频率在表范围内，通过相邻数据点线性插值；
     /// 若频率超出表范围，钳位到边界值。
     /// </summary>
     /// <param name="frequency">当前工作频率 (Hz)</param>
-    /// <returns>该频率下的电感值 (mH)</returns>
+    /// <returns>该频率下的电感值 (H)</returns>
     public double GetInductanceAt(double frequency)
     {
         var table = InductanceTable;
         if (table is null || table.Count == 0)
             return Inductance;
 
-        // 确保按频率升序排列
-        table.Sort();
+        var ordered = table.OrderBy(p => p.Frequency).ToList();
 
         // 频率 ≤ 第一个点 → 返回首点电感
-        if (frequency <= table[0].Frequency)
-            return table[0].Inductance;
+        if (frequency <= ordered[0].Frequency)
+            return ordered[0].Inductance;
 
         // 频率 ≥ 最后一个点 → 返回末点电感
-        if (frequency >= table[^1].Frequency)
-            return table[^1].Inductance;
+        if (frequency >= ordered[^1].Frequency)
+            return ordered[^1].Inductance;
 
         // 二分查找区间，线性插值
-        for (int i = 0; i < table.Count - 1; i++)
+        for (int i = 0; i < ordered.Count - 1; i++)
         {
-            if (frequency >= table[i].Frequency && frequency <= table[i + 1].Frequency)
+            if (frequency >= ordered[i].Frequency && frequency <= ordered[i + 1].Frequency)
             {
-                double t = (frequency - table[i].Frequency) / (table[i + 1].Frequency - table[i].Frequency);
-                return table[i].Inductance + t * (table[i + 1].Inductance - table[i].Inductance);
+                double t = (frequency - ordered[i].Frequency) / (ordered[i + 1].Frequency - ordered[i].Frequency);
+                return ordered[i].Inductance + t * (ordered[i + 1].Inductance - ordered[i].Inductance);
             }
         }
 
         return Inductance;
     }
+
+    public double GetMinimumInductance()
+    {
+        if (InductanceTable is { Count: > 0 })
+            return InductanceTable.Where(p => p.Inductance > 0).Select(p => p.Inductance).DefaultIfEmpty(Inductance).Min();
+
+        return Inductance;
+    }
+
 }

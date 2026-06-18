@@ -64,12 +64,23 @@ public partial class HelicalViewModel : MotionModeViewModel
         if (!CheckValidOrWarn()) return;
 
         var (deviceA, powerA, deviceB, powerB) = GetAxisPair();
-        double ampA = CalculateVoltage(MagneticField, deviceA, powerA, Frequency);
-        double ampB = CalculateVoltage(MagneticField, deviceB, powerB, Frequency);
+        var resultA = CalculateAxis(Axis.X, MagneticField, deviceA, powerA, Frequency);
+        var resultB = CalculateAxis(Axis.X, MagneticField, deviceB, powerB, Frequency);
+        if (!ValidateCalculationOrWarn(resultA, resultB)) return;
 
         // 复用旋转磁场协议，螺旋推进的物理区别在于被驱动对象而非磁场本身
-        await Protocol.SetRotation(SelectedAxis, Direction, Frequency, ampA, ampB);
-        MarkOutputStarted("螺旋运动");
+        await RunOutputAsync(
+            "螺旋运动",
+            ct => Protocol.SetRotation(
+                SelectedAxis,
+                Direction,
+                Frequency,
+                resultA.SignalGeneratorVoltageVpp,
+                resultB.SignalGeneratorVoltageVpp,
+                resultA.PhaseAngleDegree,
+                resultB.PhaseAngleDegree,
+                ct),
+            () => SetActiveChannelsForRotationAxis(SelectedAxis));
     }
 
     /// <summary>切换旋转方向（对应螺旋前进/后退）</summary>

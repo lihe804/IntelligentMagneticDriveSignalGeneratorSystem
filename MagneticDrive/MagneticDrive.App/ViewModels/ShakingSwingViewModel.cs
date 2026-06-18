@@ -6,7 +6,7 @@ using MagneticDrive.Services;
 namespace MagneticDrive.ViewModels;
 
 /// <summary>
-/// 摇动摆动运动模式 ViewModel。
+/// 正弦摆动运动模式 ViewModel。
 /// 物理原理：仅使用单通道输出正弦波磁场，使磁性粒子沿选定轴方向做往复摆动。
 /// 与旋转模式不同，这里不需要两通道合成旋转磁场，只需单轴交变磁场即可。
 /// 适用于需要线性往复运动的实验场景。
@@ -38,7 +38,7 @@ public partial class ShakingSwingViewModel : MotionModeViewModel
     partial void OnMagneticFieldChanged(double value) { if (value > 0) UpdateMaxFrequency(); }
 
     /// <summary>
-    /// 开始输出摇动摆动磁场。单通道正弦波输出，无需相位差配合。
+    /// 开始输出正弦摆动磁场。单通道正弦波输出，无需相位差配合。
     /// </summary>
     protected override (bool Valid, string? Message) ValidateInput()
     {
@@ -59,9 +59,13 @@ public partial class ShakingSwingViewModel : MotionModeViewModel
         if (!CheckValidOrWarn()) return;
 
         var (device, power) = GetAxisParams();
-        double amplitude = CalculateVoltage(MagneticField, device, power, Frequency);
-        await Protocol.SetShakingSwing(SelectedAxis, Frequency, amplitude);
-        MarkOutputStarted("摇动摆动");
+        var result = CalculateAxis(SelectedAxis, MagneticField, device, power, Frequency);
+        if (!ValidateCalculationOrWarn(result)) return;
+
+        await RunOutputAsync(
+            "正弦摆动",
+            ct => Protocol.SetShakingSwing(SelectedAxis, Frequency, result.SignalGeneratorVoltageVpp, result.PhaseAngleDegree, ct),
+            () => SetActiveChannelsForAxis(SelectedAxis));
     }
 
     private void UpdateLimits()
@@ -82,7 +86,7 @@ public partial class ShakingSwingViewModel : MotionModeViewModel
 
     /// <summary>
     /// 获取选定轴的线圈和功放参数。
-    /// 摇动模式只使用单个通道，直接返回对应轴的参数即可。
+    /// 正弦摆动模式只使用单个通道，直接返回对应轴的参数即可。
     /// </summary>
     private (AxisParameters, PowerAxisParameters) GetAxisParams()
     {

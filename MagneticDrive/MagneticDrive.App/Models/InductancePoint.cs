@@ -10,7 +10,7 @@ public sealed class InductancePoint : IComparable<InductancePoint>
     /// <summary>频率 (Hz)</summary>
     public double Frequency { get; set; }
 
-    /// <summary>该频率下的线圈电感 (mH)</summary>
+    /// <summary>该频率下的线圈电感 (H)</summary>
     public double Inductance { get; set; }
 
     public int CompareTo(InductancePoint? other)

@@ -25,7 +25,7 @@ public enum Axis
 }
 
 /// <summary>
-/// 旋转方向枚举。正向：领先通道90°相位；反向：滞后通道90°相位。
+/// 旋转方向枚举。正向：第一个工作通道 0°，第二个工作通道 90°；反向交换。
 /// </summary>
 public enum RotationDirection
 {

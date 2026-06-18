@@ -13,6 +13,8 @@ namespace MagneticDrive.Services;
 public sealed class SerialPortService : ISerialPortService
 {
     private static readonly TimeSpan DisconnectWaitTimeout = TimeSpan.FromSeconds(2);
+    private const int WriteAckReadTimeoutMs = 500;
+    private const int CommandWriteDelayMs = 20;
 
     private readonly ILogger<SerialPortService> _logger;
     private SerialPort? _port;
@@ -200,6 +202,7 @@ public sealed class SerialPortService : ISerialPortService
                     {
                         _logger.LogDebug("SERIAL TX WRITE {Command}", FormatCommand(queuedCommand.Command));
                         _port.WriteLine(queuedCommand.Command);
+                        DrainWriteAck(_port, queuedCommand.Command);
                         queuedCommand.Completion.TrySetResult();
                     }
                     else
@@ -219,7 +222,7 @@ public sealed class SerialPortService : ISerialPortService
                     currentCommand = null;
                 }
 
-                await Task.Delay(5, ct);
+                await Task.Delay(CommandWriteDelayMs, ct);
             }
         }
         catch (OperationCanceledException)
@@ -230,6 +233,26 @@ public sealed class SerialPortService : ISerialPortService
         catch (Exception ex)
         {
             _logger.LogError(ex, "串口写入循环异常");
+        }
+    }
+
+    private void DrainWriteAck(SerialPort port, string command)
+    {
+        var originalTimeout = port.ReadTimeout;
+        port.ReadTimeout = WriteAckReadTimeoutMs;
+
+        try
+        {
+            var ack = port.ReadLine();
+            _logger.LogDebug("SERIAL TX ACK {Command}: {Ack}", FormatCommand(command), FormatCommand(ack));
+        }
+        catch (TimeoutException)
+        {
+            _logger.LogDebug("SERIAL TX ACK TIMEOUT {Command}", FormatCommand(command));
+        }
+        finally
+        {
+            port.ReadTimeout = originalTimeout;
         }
     }
 

@@ -72,11 +72,22 @@ public partial class RotationViewModel : MotionModeViewModel
         // 获取旋转轴对应的两个正交通道参数
         var (deviceA, powerA, deviceB, powerB) = GetAxisPair();
         // 两通道分别换算电压（参数可能不同，所以分别计算）
-        double ampA = CalculateVoltage(MagneticField, deviceA, powerA, Frequency);
-        double ampB = CalculateVoltage(MagneticField, deviceB, powerB, Frequency);
+        var resultA = CalculateAxis(Axis.X, MagneticField, deviceA, powerA, Frequency);
+        var resultB = CalculateAxis(Axis.X, MagneticField, deviceB, powerB, Frequency);
+        if (!ValidateCalculationOrWarn(resultA, resultB)) return;
 
-        await Protocol.SetRotation(SelectedAxis, Direction, Frequency, ampA, ampB);
-        MarkOutputStarted("旋转运动");
+        await RunOutputAsync(
+            "旋转运动",
+            ct => Protocol.SetRotation(
+                SelectedAxis,
+                Direction,
+                Frequency,
+                resultA.SignalGeneratorVoltageVpp,
+                resultB.SignalGeneratorVoltageVpp,
+                resultA.PhaseAngleDegree,
+                resultB.PhaseAngleDegree,
+                ct),
+            () => SetActiveChannelsForRotationAxis(SelectedAxis));
     }
 
     /// <summary>

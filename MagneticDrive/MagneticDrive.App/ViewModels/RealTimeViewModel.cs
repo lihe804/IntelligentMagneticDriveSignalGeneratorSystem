@@ -69,11 +69,22 @@ public partial class RealTimeViewModel : MotionModeViewModel
         var direction = Enum.Parse<RotationDirection>(parts[1]);
 
         var (deviceA, powerA, deviceB, powerB) = GetAxisPair(axis);
-        double ampA = CalculateVoltage(MagneticField, deviceA, powerA, Frequency);
-        double ampB = CalculateVoltage(MagneticField, deviceB, powerB, Frequency);
+        var resultA = CalculateAxis(Axis.X, MagneticField, deviceA, powerA, Frequency);
+        var resultB = CalculateAxis(Axis.X, MagneticField, deviceB, powerB, Frequency);
+        if (!ValidateCalculationOrWarn(resultA, resultB)) return;
 
-        await Protocol.SetRotation(axis, direction, Frequency, ampA, ampB);
-        MarkOutputStarted("实时驱动");
+        await RunOutputAsync(
+            "实时驱动",
+            ct => Protocol.SetRotation(
+                axis,
+                direction,
+                Frequency,
+                resultA.SignalGeneratorVoltageVpp,
+                resultB.SignalGeneratorVoltageVpp,
+                resultA.PhaseAngleDegree,
+                resultB.PhaseAngleDegree,
+                ct),
+            () => SetActiveChannelsForRotationAxis(axis));
     }
 
     /// <summary>

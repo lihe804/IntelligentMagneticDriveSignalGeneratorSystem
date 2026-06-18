@@ -33,9 +33,9 @@
                 BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="1">
             <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Button Content="CH1" Command="{Binding ReadbackCommand}" CommandParameter="1" Width="48" Height="26" FontSize="12" Padding="6,2" Margin="0,0,4,0"/>
-                    <Button Content="CH2" Command="{Binding ReadbackCommand}" CommandParameter="2" Width="48" Height="26" FontSize="12" Padding="6,2" Margin="0,0,4,0"/>
-                    <Button Content="CH3" Command="{Binding ReadbackCommand}" CommandParameter="3" Width="48" Height="26" FontSize="12" Padding="6,2"/>
+                    <Button Content="CH1" Command="{Binding ReadbackCommand}" CommandParameter="1" Style="{StaticResource ChannelButtonCh1}" Width="48" Height="26" FontSize="12" Padding="6,2" Margin="0,0,4,0"/>
+                    <Button Content="CH2" Command="{Binding ReadbackCommand}" CommandParameter="2" Style="{StaticResource ChannelButtonCh2}" Width="48" Height="26" FontSize="12" Padding="6,2" Margin="0,0,4,0"/>
+                    <Button Content="CH3" Command="{Binding ReadbackCommand}" CommandParameter="3" Style="{StaticResource ChannelButtonCh3}" Width="48" Height="26" FontSize="12" Padding="6,2"/>
                 </StackPanel>
                 <TextBlock Text="{Binding ReadbackStatus}" VerticalAlignment="Center" HorizontalAlignment="Right"
                            Foreground="{StaticResource TextSecondaryBrush}" FontSize="14" TextWrapping="Wrap" TextAlignment="Right" MaxWidth="720"/>
@@ -61,11 +61,11 @@
                         <RadioButton Content="Z 轴" IsChecked="{Binding SelectedAxis, Converter={StaticResource EnumBoolConverter}, ConverterParameter=Z}"/>
                     </StackPanel>
                     <Grid Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <StackPanel><TextBlock Text="磁场幅值 Bp (mT)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding MagneticField, Converter={StaticResource NumberTextConverter}, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                        <StackPanel><TextBlock Text="磁场幅值 Bp (mT)" Style="{StaticResource TextCaption}"/><TextBox ctrl:IntegerTextBoxBehavior.IsEnabled="True" Text="{Binding MagneticField, Converter={StaticResource NumberTextConverter}, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
                         <TextBlock Grid.Column="1" Text="{Binding MaxMagneticField, StringFormat='最大 {0:F3} mT'}" Style="{StaticResource TextValue}" Margin="12,18,0,0"/>
                     </Grid>
                     <Grid Margin="0,0,0,12"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                        <StackPanel><TextBlock Text="频率 (Hz)" Style="{StaticResource TextCaption}"/><TextBox Text="{Binding Frequency, Converter={StaticResource NumberTextConverter}, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                        <StackPanel><TextBlock Text="频率 (Hz)" Style="{StaticResource TextCaption}"/><TextBox ctrl:IntegerTextBoxBehavior.IsEnabled="True" Text="{Binding Frequency, Converter={StaticResource NumberTextConverter}, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
                         <TextBlock Grid.Column="1" Text="{Binding MaxFrequency, StringFormat='最大 {0:F3} Hz'}" Style="{StaticResource TextValue}" Margin="12,18,0,0"/>
                     </Grid>
                     <TextBlock Text="旋转方向" Style="{StaticResource TextCaption}"/>

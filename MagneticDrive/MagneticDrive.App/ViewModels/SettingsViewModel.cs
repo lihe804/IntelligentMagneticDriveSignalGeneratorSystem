@@ -29,11 +29,11 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty] private double _resistanceY;
     /// <summary>Z 轴线圈直流电阻 (Ohm)</summary>
     [ObservableProperty] private double _resistanceZ;
-    /// <summary>X 轴线圈电感 (mH)，影响高频时的感抗</summary>
+    /// <summary>X 轴线圈电感 (H)，影响高频时的感抗</summary>
     [ObservableProperty] private double _inductanceX;
-    /// <summary>Y 轴线圈电感 (mH)</summary>
+    /// <summary>Y 轴线圈电感 (H)</summary>
     [ObservableProperty] private double _inductanceY;
-    /// <summary>Z 轴线圈电感 (mH)</summary>
+    /// <summary>Z 轴线圈电感 (H)</summary>
     [ObservableProperty] private double _inductanceZ;
     /// <summary>X 轴线圈允许的最大电流 (A)，超过可能烧毁线圈</summary>
     [ObservableProperty] private double _maxCurrentX;
@@ -42,7 +42,7 @@ public partial class SettingsViewModel : ObservableObject
     /// <summary>Z 轴线圈最大电流 (A)</summary>
     [ObservableProperty] private double _maxCurrentZ;
 
-    // ===== 动态电感补偿表（电感-频率，每轴 6 个点：0/10/20/30/40/50 Hz） =====
+    // ===== 动态电感补偿表（电感-频率，客户表使用 10/20/30/40 Hz） =====
     [ObservableProperty] private double _indL0HzX;   [ObservableProperty] private double _indL10HzX;
     [ObservableProperty] private double _indL20HzX;  [ObservableProperty] private double _indL30HzX;
     [ObservableProperty] private double _indL40HzX;  [ObservableProperty] private double _indL50HzX;
@@ -206,7 +206,13 @@ public partial class SettingsViewModel : ObservableObject
     private static AxisParameters NewAxis(double k, double r, double l, double imax,
         double l0, double l10, double l20, double l30, double l40, double l50)
     {
-        var axis = new AxisParameters { CoilConstant = k, Resistance = r, Inductance = l, MaxCurrent = imax };
+        var axis = new AxisParameters
+        {
+            CoilConstant = k,
+            Resistance = r,
+            Inductance = l,
+            MaxCurrent = imax
+        };
         var table = new List<InductancePoint>();
         var freqs = InductanceFreqPoints;
         var vals = new[] { l0, l10, l20, l30, l40, l50 };

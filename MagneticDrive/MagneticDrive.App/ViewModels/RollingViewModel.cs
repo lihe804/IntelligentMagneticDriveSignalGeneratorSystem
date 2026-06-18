@@ -67,11 +67,23 @@ public partial class RollingViewModel : MotionModeViewModel
         if (!CheckValidOrWarn()) return;
 
         var (deviceA, powerA, deviceB, powerB) = GetAxisPair();
-        double ampA = CalculateVoltage(MagneticField, deviceA, powerA, Frequency);
-        double ampB = CalculateVoltage(MagneticField, deviceB, powerB, Frequency);
+        var resultA = CalculateAxis(Axis.X, MagneticField, deviceA, powerA, Frequency);
+        var resultB = CalculateAxis(Axis.X, MagneticField, deviceB, powerB, Frequency);
+        if (!ValidateCalculationOrWarn(resultA, resultB)) return;
 
-        await Protocol.SetRotation(ToProtocolRotationAxis(SelectedAxis), Direction, Frequency, ampA, ampB);
-        MarkOutputStarted("滚动运动");
+        var protocolAxis = ToProtocolRotationAxis(SelectedAxis);
+        await RunOutputAsync(
+            "滚动运动",
+            ct => Protocol.SetRotation(
+                protocolAxis,
+                Direction,
+                Frequency,
+                resultA.SignalGeneratorVoltageVpp,
+                resultB.SignalGeneratorVoltageVpp,
+                resultA.PhaseAngleDegree,
+                resultB.PhaseAngleDegree,
+                ct),
+            () => SetActiveChannelsForRotationAxis(protocolAxis));
     }
 
     /// <summary>切换滚动方向</summary>
